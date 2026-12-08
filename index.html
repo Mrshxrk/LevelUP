@@ -1,1193 +1,693 @@
-<div class="system-app" id="system-app">
-  <!-- 上部システム通知トースト -->
-  <div class="toast-container" id="toast-container"></div>
-
-  <!-- メインシステムウィンドウ -->
-  <div class="sys-frame" id="main-frame">
-    <div class="corner tl"></div>
-    <div class="corner tr"></div>
-    <div class="corner bl"></div>
-    <div class="corner br"></div>
-
-    <!-- ヘッダー -->
-    <div class="sys-header">
-      <div class="sys-icon" id="sys-icon">!</div>
-      <div class="sys-title-group">
-        <div class="sys-sub">SYSTEM INTERFACE // PLAYER</div>
-        <div class="sys-title" id="sys-main-title">STATUS &amp; QUESTS</div>
-      </div>
-      <button class="sound-btn" id="sound-toggle" title="効果音切替">SFX: ON</button>
-    </div>
-
-    <!-- ナビゲーションタブ -->
-    <div class="sys-tabs">
-      <button class="tab-btn active" data-tab="quest">QUEST</button>
-      <button class="tab-btn" data-tab="status">STATUS <span class="pt-badge" id="tab-pt-badge" style="display:none;">!</span></button>
-      <button class="tab-btn" data-tab="log">LOG / DATA</button>
-    </div>
-
-    <!-- タブ1：デイリークエスト -->
-    <div class="tab-panel active" id="panel-quest">
-      <!-- 警告・ペナルティバナー（通常時は非表示） -->
-      <div class="penalty-banner" id="penalty-banner" style="display:none;">
-        <div class="pb-title">WARNING: PENALTY QUEST ACTIVE</div>
-        <div class="pb-desc" id="penalty-desc">昨日のデイリークエスト未達成を検知。ペナルティを完了するまで通常報酬が制限されます。</div>
-        <button class="pb-clear-btn" id="clear-penalty-btn">ペナルティ達成（通常状態へ復帰）</button>
-      </div>
-
-      <div class="quest-meta">
-        <span>DAILY QUEST: 強くなるための準備</span>
-        <span class="streak-text">STREAK: <strong id="streak-count">0</strong> DAYS</span>
-      </div>
-
-      <ul class="quest-list" id="quest-list"></ul>
-
-      <!-- クエスト編集パネル（選択時のみ表示） -->
-      <div class="edit-box" id="edit-quest-box" style="display:none;">
-        <div class="edit-header">
-          <span>QUEST CUSTOMIZE（ご褒美・ペナルティ編集）</span>
-          <button type="button" class="mini-btn" id="cancel-edit-btn">閉じる</button>
-        </div>
-        <div class="add-form">
-          <input type="text" id="edit-q-title" placeholder="クエスト名">
-          <div class="add-row-2">
-            <select id="edit-q-stat">
-              <option value="str">STR (筋力)</option>
-              <option value="vit">VIT (体力)</option>
-              <option value="agi">AGI (敏捷)</option>
-              <option value="int">INT (知力)</option>
-            </select>
-            <select id="edit-q-xp">
-              <option value="20">+20 EXP</option>
-              <option value="30">+30 EXP</option>
-              <option value="40">+40 EXP</option>
-              <option value="60">+60 EXP</option>
-              <option value="100">+100 EXP</option>
-            </select>
-          </div>
-          <input type="text" id="edit-q-reward" placeholder="クリアご褒美（例：好きな動画20分、プロテイン）">
-          <input type="text" id="edit-q-penalty" placeholder="未達成ペナルティ（例：腕立て20回追加、夜更かし禁止）">
-          <button type="button" class="sys-btn" id="save-edit-btn">変更を保存</button>
-        </div>
-      </div>
-
-      <div class="quest-controls">
-        <button class="sys-btn outline" id="complete-all-check">全達成チェック</button>
-        <button class="sys-btn" id="next-day-btn">日付更新 (NEW DAY)</button>
-      </div>
-
-      <!-- 新規クエスト追加 -->
-      <details class="add-details" open>
-        <summary>+ 新規クエストを登録（ご褒美・ペナルティ設定）</summary>
-        <div class="add-form">
-          <input type="text" id="new-q-title" placeholder="クエスト内容（例：英単語 50個）">
-          <div class="add-row">
-            <select id="new-q-stat">
-              <option value="str">STR (筋力)</option>
-              <option value="vit">VIT (体力)</option>
-              <option value="agi">AGI (敏捷)</option>
-              <option value="int">INT (知力)</option>
-            </select>
-            <select id="new-q-xp">
-              <option value="20">+20 EXP</option>
-              <option value="30">+30 EXP</option>
-              <option value="40">+40 EXP</option>
-              <option value="60">+60 EXP</option>
-              <option value="100">+100 EXP</option>
-            </select>
-            <button type="button" class="sys-btn" id="add-q-btn">登録</button>
-          </div>
-          <input type="text" id="new-q-reward" placeholder="ご褒美（任意・例：ゲーム30分 / おやつ）">
-          <input type="text" id="new-q-penalty" placeholder="ペナルティ（任意・例：腹筋30回 / 翌日スマホ30分減）">
-        </div>
-      </details>
-    </div>
-
-    <!-- タブ2：ステータス＆ポイント割り振り -->
-    <div class="tab-panel" id="panel-status">
-      <div class="player-card">
-        <div class="pc-row">
-          <div>
-            <div class="pc-label">LEVEL</div>
-            <div class="pc-lv" id="lv-num">1</div>
-          </div>
-          <div class="pc-right">
-            <div class="pc-rank" id="rank-text">E-RANK HUNTER</div>
-            <div class="pc-title" id="title-text">称号：目覚めし者</div>
-          </div>
-        </div>
-        <div class="xp-track">
-          <div class="xp-fill" id="xp-fill"></div>
-        </div>
-        <div class="xp-nums">EXP: <span id="xp-cur">0</span> / <span id="xp-req">100</span></div>
-      </div>
-
-      <div class="points-bar">
-        <span>AVAILABLE POINTS（未割り振りポイント）</span>
-        <strong class="pts-val" id="avail-pts">0</strong>
-      </div>
-
-      <div class="stat-rows">
-        <div class="stat-row">
-          <span class="s-code">STR</span>
-          <span class="s-name">筋力</span>
-          <span class="s-val" id="val-str">10</span>
-          <button class="plus-btn" data-stat="str">+</button>
-        </div>
-        <div class="stat-row">
-          <span class="s-code">VIT</span>
-          <span class="s-name">体力</span>
-          <span class="s-val" id="val-vit">10</span>
-          <button class="plus-btn" data-stat="vit">+</button>
-        </div>
-        <div class="stat-row">
-          <span class="s-code">AGI</span>
-          <span class="s-name">敏捷</span>
-          <span class="s-val" id="val-agi">10</span>
-          <button class="plus-btn" data-stat="agi">+</button>
-        </div>
-        <div class="stat-row">
-          <span class="s-code">INT</span>
-          <span class="s-name">知力</span>
-          <span class="s-val" id="val-int">10</span>
-          <button class="plus-btn" data-stat="int">+</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- タブ3：システムログ＆セーブデータ管理 -->
-    <div class="tab-panel" id="panel-log">
-      <div class="sub-label">SYSTEM LOG</div>
-      <div class="log-box" id="log-box"></div>
-
-      <div class="sub-label" style="margin-top:14px;">SAVE DATA BACKUP（引き継ぎコード）</div>
-      <div class="backup-area">
-        <textarea id="backup-text" rows="3" placeholder="「書き出し」を押すとセーブコードが表示されます"></textarea>
-        <div class="backup-btns">
-          <button class="sys-btn outline" id="export-btn">書き出し</button>
-          <button class="sys-btn" id="import-btn">読み込み復元</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 中央モーダル通知（レベルアップ・警告用） -->
-<div class="sys-modal" id="sys-modal">
-  <div class="modal-window" id="modal-window">
-    <div class="modal-header">
-      <span class="sys-icon">!</span>
-      <span id="modal-tag">NOTIFICATION</span>
-    </div>
-    <div class="modal-main" id="modal-main">LEVEL UP!</div>
-    <div class="modal-body" id="modal-body">レベルが上昇しました。</div>
-    <button class="sys-btn modal-btn" id="modal-close">CONFIRM</button>
-  </div>
-</div>
-:root {
-  --bg-dark: #020611;
-  --win-bg: rgba(6, 20, 44, 0.88);
-  --primary: #00d8ff;
-  --primary-glow: rgba(0, 216, 255, 0.55);
-  --text-main: #e2f4ff;
-  --text-dim: #7cc4e8;
-}
-
-/* ペナルティ時の赤色システムテーマ */
-.system-app.penalty-mode {
-  --win-bg: rgba(42, 6, 12, 0.9);
-  --primary: #ff2a4b;
-  --primary-glow: rgba(255, 42, 75, 0.65);
-  --text-main: #ffe4e8;
-  --text-dim: #ff8fa0;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', sans-serif;
-}
-
-body {
-  background: radial-gradient(circle at 50% 20%, #091d3a 0%, #01040a 100%);
-  color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  padding: 12px;
-}
-
-.system-app {
-  width: 100%;
-  max-width: 440px;
-  position: relative;
-}
-
-/* トースト通知 */
-.toast-container {
-  position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92%;
-  max-width: 420px;
-  z-index: 90;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.sys-toast {
-  background: rgba(4, 18, 40, 0.95);
-  border: 1px solid var(--primary);
-  box-shadow: 0 0 14px var(--primary-glow);
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--text-main);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  animation: fadeSlide 0.25s ease;
-}
-
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* メインウィンドウ枠と四隅装飾 */
-.sys-frame {
-  position: relative;
-  background: var(--win-bg);
-  border: 1.5px solid var(--primary);
-  box-shadow: 0 0 24px var(--primary-glow), inset 0 0 18px rgba(0, 216, 255, 0.15);
-  padding: 16px;
-  backdrop-filter: blur(8px);
-  transition: all 0.3s ease;
-}
-
-.corner {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-color: #ffffff;
-  border-style: solid;
-  pointer-events: none;
-}
-.corner.tl { top: -2px; left: -2px; border-width: 2.5px 0 0 2.5px; }
-.corner.tr { top: -2px; right: -2px; border-width: 2.5px 2.5px 0 0; }
-.corner.bl { bottom: -2px; left: -2px; border-width: 0 0 2.5px 2.5px; }
-.corner.br { bottom: -2px; right: -2px; border-width: 0 2.5px 2.5px 0; }
-
-/* ヘッダー */
-.sys-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(0, 216, 255, 0.35);
-  margin-bottom: 12px;
-}
-
-.sys-icon {
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--primary);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  text-shadow: 0 0 8px var(--primary);
-  box-shadow: 0 0 8px var(--primary-glow);
-  flex-shrink: 0;
-}
-
-.sys-title-group { flex: 1; }
-.sys-sub { font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); }
-.sys-title {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-shadow: 0 0 10px var(--primary-glow);
-}
-
-.sound-btn {
-  background: transparent;
-  border: 1px solid var(--primary);
-  color: var(--text-dim);
-  font-size: 10px;
-  padding: 4px 7px;
-  cursor: pointer;
-}
-
-/* タブ */
-.sys-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.tab-btn {
-  background: rgba(2, 10, 26, 0.7);
-  border: 1px solid rgba(0, 216, 255, 0.3);
-  color: var(--text-dim);
-  padding: 8px 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  position: relative;
-}
-
-.tab-btn.active {
-  background: rgba(0, 216, 255, 0.2);
-  border-color: var(--primary);
-  color: #ffffff;
-  text-shadow: 0 0 8px var(--primary);
-}
-
-.pt-badge {
-  display: inline-block;
-  background: #ff2a4b;
-  color: #fff;
-  font-size: 10px;
-  padding: 0 5px;
-  border-radius: 2px;
-  margin-left: 2px;
-}
-
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-
-/* ペナルティバナー */
-.penalty-banner {
-  background: rgba(120, 10, 25, 0.55);
-  border: 1px solid #ff2a4b;
-  padding: 10px;
-  margin-bottom: 12px;
-}
-.pb-title {
-  font-size: 12px;
-  font-weight: 800;
-  color: #ff6b81;
-  letter-spacing: 1px;
-  margin-bottom: 4px;
-}
-.pb-desc {
-  font-size: 11px;
-  margin-bottom: 8px;
-  line-height: 1.45;
-  white-space: pre-line;
-}
-.pb-clear-btn {
-  width: 100%;
-  background: #ff2a4b;
-  color: #fff;
-  border: none;
-  padding: 7px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* クエスト画面 */
-.quest-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--text-dim);
-  margin-bottom: 8px;
-}
-
-.quest-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.quest-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  background: rgba(8, 28, 60, 0.65);
-  border: 1px solid rgba(0, 216, 255, 0.35);
-  padding: 10px 12px;
-  cursor: pointer;
-}
-
-.quest-item.done { opacity: 0.5; }
-.quest-item.done .q-title { text-decoration: line-through; }
-
-.q-main { flex: 1; min-width: 0; }
-.q-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
-.q-sub { font-size: 11px; color: var(--text-dim); }
-.q-custom-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 5px;
-}
-.q-tag {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 2px;
-  line-height: 1.3;
-}
-.q-tag.reward {
-  background: rgba(0, 216, 255, 0.16);
-  border: 1px solid rgba(0, 216, 255, 0.45);
-  color: #b8f3ff;
-}
-.q-tag.penalty {
-  background: rgba(255, 42, 75, 0.18);
-  border: 1px solid rgba(255, 42, 75, 0.5);
-  color: #ff9aa9;
-}
-
-.q-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.q-check {
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--primary);
-  font-weight: bold;
-}
-
-.q-edit, .q-del {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--text-dim);
-  font-size: 12px;
-  width: 22px;
-  height: 22px;
-  cursor: pointer;
-}
-.q-del { border: none; color: #64748b; font-size: 16px; }
-
-.edit-box {
-  background: rgba(4, 18, 42, 0.92);
-  border: 1px solid var(--primary);
-  padding: 10px;
-  margin-bottom: 12px;
-}
-.edit-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--primary);
-  margin-bottom: 8px;
-}
-.mini-btn {
-  background: transparent;
-  border: 1px solid rgba(0, 216, 255, 0.4);
-  color: var(--text-dim);
-  font-size: 10px;
-  padding: 2px 6px;
-  cursor: pointer;
-}
-.add-row-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.quest-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.sys-btn {
-  background: rgba(0, 216, 255, 0.22);
-  border: 1px solid var(--primary);
-  color: #ffffff;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  text-shadow: 0 0 6px var(--primary-glow);
-}
-
-.sys-btn.outline {
-  background: transparent;
-  color: var(--text-dim);
-}
-
-.add-details summary {
-  font-size: 12px;
-  color: var(--text-dim);
-  cursor: pointer;
-  padding: 6px 0;
-}
-
-.add-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.add-form input, .add-form select, textarea {
-  background: rgba(2, 10, 24, 0.9);
-  border: 1px solid rgba(0, 216, 255, 0.4);
-  color: #ffffff;
-  padding: 8px;
-  font-size: 16px;
-  width: 100%;
-}
-
-.add-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 6px;
-}
-
-/* ステータス画面 */
-.player-card {
-  background: rgba(2, 12, 30, 0.75);
-  border: 1px solid rgba(0, 216, 255, 0.35);
-  padding: 12px;
-  margin-bottom: 12px;
-}
-
-.pc-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.pc-label { font-size: 11px; color: var(--text-dim); }
-.pc-lv { font-size: 34px; font-weight: 900; line-height: 1; text-shadow: 0 0 12px var(--primary); }
-.pc-right { text-align: right; }
-.pc-rank { font-size: 13px; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
-.pc-title { font-size: 12px; color: var(--text-main); margin-top: 2px; }
-
-.xp-track {
-  height: 8px;
-  background: #020611;
-  border: 1px solid rgba(0, 216, 255, 0.5);
-  overflow: hidden;
-}
-.xp-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #0284c7, var(--primary));
-  box-shadow: 0 0 10px var(--primary);
-  transition: width 0.35s ease;
-}
-.xp-nums {
-  text-align: right;
-  font-size: 11px;
-  color: var(--text-dim);
-  margin-top: 4px;
-}
-
-.points-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(0, 216, 255, 0.12);
-  border: 1px solid var(--primary);
-  padding: 8px 12px;
-  font-size: 12px;
-  margin-bottom: 10px;
-}
-.pts-val { font-size: 18px; color: #ffffff; text-shadow: 0 0 8px var(--primary); }
-
-.stat-rows { display: flex; flex-direction: column; gap: 8px; }
-.stat-row {
-  display: grid;
-  grid-template-columns: 46px 1fr 50px 36px;
-  align-items: center;
-  background: rgba(4, 16, 38, 0.75);
-  border: 1px solid rgba(0, 216, 255, 0.3);
-  padding: 8px 10px;
-}
-.s-code { font-weight: 800; color: var(--primary); font-size: 13px; }
-.s-name { font-size: 12px; color: var(--text-dim); }
-.s-val { font-size: 18px; font-weight: 800; text-align: right; padding-right: 10px; }
-
-.plus-btn {
-  background: rgba(0, 216, 255, 0.25);
-  border: 1px solid var(--primary);
-  color: #fff;
-  height: 28px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.plus-btn:disabled { opacity: 0.25; cursor: default; }
-
-/* ログ・バックアップ */
-.sub-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 6px; }
-.log-box {
-  background: rgba(2, 8, 20, 0.85);
-  border: 1px solid rgba(0, 216, 255, 0.3);
-  height: 140px;
-  overflow-y: auto;
-  padding: 8px;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.log-line { border-bottom: 1px solid rgba(255,255,255,0.06); padding: 3px 0; }
-.backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-
-/* 中央モーダル */
-.sys-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(1, 4, 12, 0.85);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 16px;
-}
-.sys-modal.active { display: flex; }
-
-.modal-window {
-  width: 100%;
-  max-width: 350px;
-  background: rgba(6, 22, 48, 0.96);
-  border: 2px solid var(--primary);
-  box-shadow: 0 0 30px var(--primary-glow);
-  padding: 20px;
-  text-align: center;
-}
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--primary);
-  font-weight: 800;
-  letter-spacing: 2px;
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-.modal-main {
-  font-size: 26px;
-  font-weight: 900;
-  margin-bottom: 8px;
-  text-shadow: 0 0 14px var(--primary);
-}
-.modal-body {
-  font-size: 13px;
-  color: var(--text-main);
-  margin-bottom: 16px;
-  line-height: 1.55;
-  white-space: pre-line;
-}
-.modal-btn { width: 100%; padding: 10px; }
-const STORAGE_KEY = 'solo_system_v1';
-
-const defaultState = {
-  level: 1,
-  xp: 0,
-  points: 0,
-  streak: 0,
-  penalty: false,
-  activePenalties: [],
-  sound: true,
-  stats: { str: 10, int: 10, agi: 10, vit: 10 },
-  quests: [
-    {
-      id: 1,
-      title: '腕立て伏せ 30回',
-      stat: 'str',
-      xp: 30,
-      done: false,
-      reward: 'プロテイン / 好きな飲み物',
-      penalty: '腹筋 30回 追加'
-    },
-    {
-      id: 2,
-      title: 'スクワット 30回',
-      stat: 'vit',
-      xp: 30,
-      done: false,
-      reward: 'ストレッチ後に好きな動画15分',
-      penalty: '翌日のトレーニング負荷 +10'
-    },
-    {
-      id: 3,
-      title: '集中学習 60分',
-      stat: 'int',
-      xp: 40,
-      done: false,
-      reward: '自由時間 30分',
-      penalty: 'スマホ利用時間 30分短縮'
-    },
-    {
-      id: 4,
-      title: '素振り・フットワーク練習',
-      stat: 'agi',
-      xp: 30,
-      done: false,
-      reward: '音楽を聴きながらクールダウン',
-      penalty: '翌日の練習前ウォームアップ延長'
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LevelUP</title>
+  <style>
+    :root {
+      --bg-dark: #020611;
+      --win-bg: rgba(6, 20, 44, 0.88);
+      --primary: #00d8ff;
+      --primary-glow: rgba(0, 216, 255, 0.55);
+      --text-main: #e2f4ff;
+      --text-dim: #7cc4e8;
     }
-  ],
-  logs: ['[SYSTEM] プレイヤーを認識しました。システムを起動します。']
-};
 
-function normalizeQuest(q) {
-  return {
-    id: q.id || Date.now() + Math.random(),
-    title: q.title || '名称未設定クエスト',
-    stat: ['str', 'vit', 'agi', 'int'].includes(q.stat) ? q.stat : 'str',
-    xp: Number(q.xp) || 20,
-    done: Boolean(q.done),
-    reward: typeof q.reward === 'string' ? q.reward : '',
-    penalty: typeof q.penalty === 'string' ? q.penalty : ''
-  };
-}
-
-let loaded = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-let state = {
-  ...defaultState,
-  ...loaded,
-  stats: { ...defaultState.stats, ...(loaded.stats || {}) },
-  quests: Array.isArray(loaded.quests)
-    ? loaded.quests.map(normalizeQuest)
-    : defaultState.quests.map(normalizeQuest),
-  activePenalties: Array.isArray(loaded.activePenalties) ? loaded.activePenalties : [],
-  logs: Array.isArray(loaded.logs) ? loaded.logs : defaultState.logs
-};
-
-let editingQuestId = null;
-
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function playBeep(type = 'ping') {
-  if (!state.sound) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    const now = ctx.currentTime;
-    if (type === 'levelup') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.1);
-      osc.frequency.setValueAtTime(783.99, now + 0.2);
-      osc.frequency.setValueAtTime(1046.5, now + 0.3);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    } else if (type === 'alert') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(180, now);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      osc.start(now);
-      osc.stop(now + 0.35);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.setValueAtTime(1320, now + 0.06);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.start(now);
-      osc.stop(now + 0.22);
+    /* ペナルティ時の赤色システムテーマ */
+    .system-app.penalty-mode {
+      --win-bg: rgba(42, 6, 12, 0.9);
+      --primary: #ff2a4b;
+      --primary-glow: rgba(255, 42, 75, 0.65);
+      --text-main: #ffe4e8;
+      --text-dim: #ff8fa0;
     }
-  } catch (e) {}
-}
 
-function addLog(msg) {
-  const time = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-  state.logs.unshift(`[${time}] ${msg}`);
-  if (state.logs.length > 30) state.logs.pop();
-}
-
-function notifyToast(msg) {
-  const box = document.getElementById('toast-container');
-  const el = document.createElement('div');
-  el.className = 'sys-toast';
-  el.innerHTML = `<strong>[!]</strong> <span>${escapeHtml(msg)}</span>`;
-  box.appendChild(el);
-  setTimeout(() => el.remove(), 2800);
-}
-
-function openModal(tag, main, body) {
-  document.getElementById('modal-tag').textContent = tag;
-  document.getElementById('modal-main').textContent = main;
-  document.getElementById('modal-body').textContent = body;
-  document.getElementById('sys-modal').classList.add('active');
-}
-
-function getNextXp(lv) {
-  return lv * 100;
-}
-
-function getRankAndTitle(lv, streak) {
-  let rank = 'E-RANK HUNTER';
-  if (lv >= 50) rank = 'S-RANK HUNTER';
-  else if (lv >= 35) rank = 'A-RANK HUNTER';
-  else if (lv >= 20) rank = 'B-RANK HUNTER';
-  else if (lv >= 10) rank = 'C-RANK HUNTER';
-  else if (lv >= 5) rank = 'D-RANK HUNTER';
-
-  let title = '称号：目覚めし者';
-  if (streak >= 30) title = '称号：不屈の覇者';
-  else if (streak >= 14) title = '称号：鋼の規律を持つ者';
-  else if (streak >= 7) title = '称号：逆境に抗う者';
-  else if (lv >= 10) title = '称号：限界を超える者';
-
-  return { rank, title };
-}
-
-function checkLevelUp() {
-  let upCount = 0;
-  while (state.xp >= getNextXp(state.level)) {
-    state.xp -= getNextXp(state.level);
-    state.level += 1;
-    state.points += 3;
-    upCount++;
-  }
-  if (upCount > 0) {
-    playBeep('levelup');
-    if (navigator.vibrate) navigator.vibrate([80, 50, 120]);
-    const msg = `LEVEL ${state.level} に到達しました。ステータスポイント +${upCount * 3} を獲得。`;
-    addLog(msg);
-    openModal('LEVEL UP', `LEVEL ${state.level}`, msg);
-  }
-}
-
-function openEditBox(questId) {
-  const q = state.quests.find(item => item.id === questId);
-  if (!q) return;
-  editingQuestId = questId;
-  document.getElementById('edit-q-title').value = q.title;
-  document.getElementById('edit-q-stat').value = q.stat;
-  document.getElementById('edit-q-xp').value = String(q.xp);
-  document.getElementById('edit-q-reward').value = q.reward || '';
-  document.getElementById('edit-q-penalty').value = q.penalty || '';
-  document.getElementById('edit-quest-box').style.display = 'block';
-}
-
-function closeEditBox() {
-  editingQuestId = null;
-  document.getElementById('edit-quest-box').style.display = 'none';
-}
-
-function render() {
-  const app = document.getElementById('system-app');
-  const pBanner = document.getElementById('penalty-banner');
-  const pDesc = document.getElementById('penalty-desc');
-
-  if (state.penalty) {
-    app.classList.add('penalty-mode');
-    pBanner.style.display = 'block';
-    if (state.activePenalties.length > 0) {
-      const listText = state.activePenalties.map(p => `・${p}`).join('\n');
-      pDesc.textContent = `未達成クエストのペナルティが発動中：\n${listText}`;
-    } else {
-      pDesc.textContent = '昨日のデイリークエスト未達成を検知。ペナルティを完了するまで通常報酬が制限されます。';
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', sans-serif;
     }
-  } else {
-    app.classList.remove('penalty-mode');
-    pBanner.style.display = 'none';
-  }
 
-  document.getElementById('sound-toggle').textContent = state.sound ? 'SFX: ON' : 'SFX: OFF';
-  document.getElementById('streak-count').textContent = state.streak;
+    body {
+      background: radial-gradient(circle at 50% 20%, #091d3a 0%, #01040a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
 
-  const reqXp = getNextXp(state.level);
-  const { rank, title } = getRankAndTitle(state.level, state.streak);
-  document.getElementById('lv-num').textContent = state.level;
-  document.getElementById('rank-text').textContent = rank;
-  document.getElementById('title-text').textContent = title;
-  document.getElementById('xp-cur').textContent = state.xp;
-  document.getElementById('xp-req').textContent = reqXp;
-  document.getElementById('xp-fill').style.width = `${Math.min(100, (state.xp / reqXp) * 100)}%`;
+    .system-app {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+    }
 
-  document.getElementById('avail-pts').textContent = state.points;
-  const ptBadge = document.getElementById('tab-pt-badge');
-  ptBadge.style.display = state.points > 0 ? 'inline-block' : 'none';
+    /* トースト通知 */
+    .toast-container {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 420px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
 
-  ['str', 'vit', 'agi', 'int'].forEach(k => {
-    document.getElementById(`val-${k}`).textContent = state.stats[k];
-  });
-  document.querySelectorAll('.plus-btn').forEach(btn => {
-    btn.disabled = state.points <= 0;
-  });
+    .sys-toast {
+      background: rgba(4, 18, 40, 0.95);
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 14px var(--primary-glow);
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeSlide 0.25s ease;
+    }
 
-  const qList = document.getElementById('quest-list');
-  qList.innerHTML = '';
-  state.quests.forEach(q => {
-    const li = document.createElement('li');
-    li.className = `quest-item ${q.done ? 'done' : ''}`;
-    const actualXp = state.penalty ? Math.floor(q.xp / 2) : q.xp;
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    const rewardTag = q.reward
-      ? `<span class="q-tag reward">ご褒美: ${escapeHtml(q.reward)}</span>`
-      : '';
-    const penaltyTag = q.penalty
-      ? `<span class="q-tag penalty">罰: ${escapeHtml(q.penalty)}</span>`
-      : '';
+    /* メインウィンドウ枠と四隅装飾 */
+    .sys-frame {
+      position: relative;
+      background: var(--win-bg);
+      border: 1.5px solid var(--primary);
+      box-shadow: 0 0 24px var(--primary-glow), inset 0 0 18px rgba(0, 216, 255, 0.15);
+      padding: 16px;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+    }
 
-    li.innerHTML = `
-      <div class="q-main">
-        <div class="q-title">${escapeHtml(q.title)}</div>
-        <div class="q-sub">報酬: +${actualXp} EXP / ${q.stat.toUpperCase()} +1</div>
-        ${(rewardTag || penaltyTag) ? `<div class="q-custom-tags">${rewardTag}${penaltyTag}</div>` : ''}
+    .corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: #ffffff;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: -2px; left: -2px; border-width: 2.5px 0 0 2.5px; }
+    .corner.tr { top: -2px; right: -2px; border-width: 2.5px 2.5px 0 0; }
+    .corner.bl { bottom: -2px; left: -2px; border-width: 0 0 2.5px 2.5px; }
+    .corner.br { bottom: -2px; right: -2px; border-width: 0 2.5px 2.5px 0; }
+
+    /* ヘッダー */
+    .sys-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 216, 255, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .sys-icon {
+      width: 26px;
+      height: 26px;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      text-shadow: 0 0 8px var(--primary);
+      box-shadow: 0 0 8px var(--primary-glow);
+      flex-shrink: 0;
+    }
+
+    .sys-title-group { flex: 1; }
+    .sys-sub { font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); }
+    .sys-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .sound-btn {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--text-dim);
+      font-size: 10px;
+      padding: 4px 7px;
+      cursor: pointer;
+    }
+
+    /* タブ */
+    .sys-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: rgba(2, 10, 26, 0.7);
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      color: var(--text-dim);
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 216, 255, 0.2);
+      border-color: var(--primary);
+      color: #ffffff;
+      text-shadow: 0 0 8px var(--primary);
+    }
+
+    .pt-badge {
+      display: inline-block;
+      background: #ff2a4b;
+      color: #fff;
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: 2px;
+      margin-left: 2px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ペナルティバナー */
+    .penalty-banner {
+      background: rgba(120, 10, 25, 0.55);
+      border: 1px solid #ff2a4b;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .pb-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ff6b81;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .pb-desc {
+      font-size: 11px;
+      margin-bottom: 8px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .pb-clear-btn {
+      width: 100%;
+      background: #ff2a4b;
+      color: #fff;
+      border: none;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* クエスト画面 */
+    .quest-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .quest-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(8, 28, 60, 0.65);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .quest-item.done { opacity: 0.5; }
+    .quest-item.done .q-title { text-decoration: line-through; }
+
+    .q-main { flex: 1; min-width: 0; }
+    .q-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .q-sub { font-size: 11px; color: var(--text-dim); }
+    .q-custom-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .q-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 2px;
+      line-height: 1.3;
+    }
+    .q-tag.reward {
+      background: rgba(0, 216, 255, 0.16);
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      color: #b8f3ff;
+    }
+    .q-tag.penalty {
+      background: rgba(255, 42, 75, 0.18);
+      border: 1px solid rgba(255, 42, 75, 0.5);
+      color: #ff9aa9;
+    }
+
+    .q-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .q-check {
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .q-edit, .q-del {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-dim);
+      font-size: 12px;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+    }
+    .q-del { border: none; color: #64748b; font-size: 16px; }
+
+    .edit-box {
+      background: rgba(4, 18, 42, 0.92);
+      border: 1px solid var(--primary);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .edit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid rgba(0, 216, 255, 0.4);
+      color: var(--text-dim);
+      font-size: 10px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .add-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .quest-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sys-btn {
+      background: rgba(0, 216, 255, 0.22);
+      border: 1px solid var(--primary);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-shadow: 0 0 6px var(--primary-glow);
+    }
+
+    .sys-btn.outline {
+      background: transparent;
+      color: var(--text-dim);
+    }
+
+    .add-details summary {
+      font-size: 12px;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .add-form input, .add-form select, textarea {
+      background: rgba(2, 10, 24, 0.9);
+      border: 1px solid rgba(0, 216, 255, 0.4);
+      color: #ffffff;
+      padding: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .add-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+
+    /* ステータス画面 */
+    .player-card {
+      background: rgba(2, 12, 30, 0.75);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pc-label { font-size: 11px; color: var(--text-dim); }
+    .pc-lv { font-size: 34px; font-weight: 900; line-height: 1; text-shadow: 0 0 12px var(--primary); }
+    .pc-right { text-align: right; }
+    .pc-rank { font-size: 13px; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
+    .pc-title { font-size: 12px; color: var(--text-main); margin-top: 2px; }
+
+    .xp-track {
+      height: 8px;
+      background: #020611;
+      border: 1px solid rgba(0, 216, 255, 0.5);
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, var(--primary));
+      box-shadow: 0 0 10px var(--primary);
+      transition: width 0.35s ease;
+    }
+    .xp-nums {
+      text-align: right;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .points-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 216, 255, 0.12);
+      border: 1px solid var(--primary);
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .pts-val { font-size: 18px; color: #ffffff; text-shadow: 0 0 8px var(--primary); }
+
+    .stat-rows { display: flex; flex-direction: column; gap: 8px; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: 46px 1fr 50px 36px;
+      align-items: center;
+      background: rgba(4, 16, 38, 0.75);
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      padding: 8px 10px;
+    }
+    .s-code { font-weight: 800; color: var(--primary); font-size: 13px; }
+    .s-name { font-size: 12px; color: var(--text-dim); }
+    .s-val { font-size: 18px; font-weight: 800; text-align: right; padding-right: 10px; }
+
+    .plus-btn {
+      background: rgba(0, 216, 255, 0.25);
+      border: 1px solid var(--primary);
+      color: #fff;
+      height: 28px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .plus-btn:disabled { opacity: 0.25; cursor: default; }
+
+    /* ログ・バックアップ */
+    .sub-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 6px; }
+    .log-box {
+      background: rgba(2, 8, 20, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      height: 140px;
+      overflow-y: auto;
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .log-line { border-bottom: 1px solid rgba(255,255,255,0.06); padding: 3px 0; }
+    .backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+
+    /* 中央モーダル */
+    .sys-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 4, 12, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .sys-modal.active { display: flex; }
+
+    .modal-window {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(6, 22, 48, 0.96);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 30px var(--primary-glow);
+      padding: 20px;
+      text-align: center;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .modal-main {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      text-shadow: 0 0 14px var(--primary);
+    }
+    .modal-body {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+    .modal-btn { width: 100%; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="system-app" id="system-app">
+    <!-- 上部システム通知トースト -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- メインシステムウィンドウ -->
+    <div class="sys-frame" id="main-frame">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <!-- ヘッダー -->
+      <div class="sys-header">
+        <div class="sys-icon" id="sys-icon">!</div>
+        <div class="sys-title-group">
+          <div class="sys-sub">SYSTEM INTERFACE // PLAYER</div>
+          <div class="sys-title" id="sys-main-title">STATUS &amp; QUESTS</div>
+        </div>
+        <button class="sound-btn" id="sound-toggle" title="効果音切替">SFX: ON</button>
       </div>
-      <div class="q-right">
-        <button type="button" class="q-edit" title="ご褒美・ペナルティ編集">✎</button>
-        <div class="q-check">${q.done ? '✓' : ''}</div>
-        <button type="button" class="q-del" title="削除">×</button>
+
+      <!-- ナビゲーションタブ -->
+      <div class="sys-tabs">
+        <button class="tab-btn active" data-tab="quest">QUEST</button>
+        <button class="tab-btn" data-tab="status">STATUS <span class="pt-badge" id="tab-pt-badge" style="display:none;">!</span></button>
+        <button class="tab-btn" data-tab="log">LOG / DATA</button>
       </div>
-    `;
 
-    li.addEventListener('click', (e) => {
-      if (e.target.classList.contains('q-del') || e.target.classList.contains('q-edit')) return;
-      if (!q.done) {
-        q.done = true;
-        state.xp += actualXp;
-        state.stats[q.stat] += 1;
-        playBeep('ping');
-        if (navigator.vibrate) navigator.vibrate(40);
-        const rewardMsg = q.reward ? `｜ご褒美: ${q.reward}` : '';
-        notifyToast(`「${q.title}」完了 (+${actualXp} EXP)${rewardMsg}`);
-        addLog(`クエスト完了: ${q.title} (+${actualXp} EXP, ${q.stat.toUpperCase()}+1)${rewardMsg}`);
-        checkLevelUp();
-      } else {
-        q.done = false;
-        state.xp = Math.max(0, state.xp - actualXp);
-        state.stats[q.stat] = Math.max(1, state.stats[q.stat] - 1);
-      }
-      save();
-      render();
-    });
+      <!-- タブ1：デイリークエスト -->
+      <div class="tab-panel active" id="panel-quest">
+        <!-- 警告・ペナルティバナー（通常時は非表示） -->
+        <div class="penalty-banner" id="penalty-banner" style="display:none;">
+          <div class="pb-title">WARNING: PENALTY QUEST ACTIVE</div>
+          <div class="pb-desc" id="penalty-desc">昨日のデイリークエスト未達成を検知。ペナルティを完了するまで通常報酬が制限されます。</div>
+          <button class="pb-clear-btn" id="clear-penalty-btn">ペナルティ達成（通常状態へ復帰）</button>
+        </div>
 
-    li.querySelector('.q-edit').addEventListener('click', (e) => {
-      e.stopPropagation();
-      openEditBox(q.id);
-    });
+        <div class="quest-meta">
+          <span>DAILY QUEST: 強くなるための準備</span>
+          <span class="streak-text">STREAK: <strong id="streak-count">0</strong> DAYS</span>
+        </div>
 
-    li.querySelector('.q-del').addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (editingQuestId === q.id) closeEditBox();
-      state.quests = state.quests.filter(item => item.id !== q.id);
-      save();
-      render();
-    });
+        <ul class="quest-list" id="quest-list"></ul>
 
-    qList.appendChild(li);
-  });
+        <!-- クエスト編集パネル（選択時のみ表示） -->
+        <div class="edit-box" id="edit-quest-box" style="display:none;">
+          <div class="edit-header">
+            <span>QUEST CUSTOMIZE（ご褒美・ペナルティ編集）</span>
+            <button type="button" class="mini-btn" id="cancel-edit-btn">閉じる</button>
+          </div>
+          <div class="add-form">
+            <input type="text" id="edit-q-title" placeholder="クエスト名">
+            <div class="add-row-2">
+              <select id="edit-q-stat">
+                <option value="str">STR (筋力)</option>
+                <option value="vit">VIT (体力)</option>
+                <option value="agi">AGI (敏捷)</option>
+                <option value="int">INT (知力)</option>
+              </select>
+              <select id="edit-q-xp">
+                <option value="20">+20 EXP</option>
+                <option value="30">+30 EXP</option>
+                <option value="40">+40 EXP</option>
+                <option value="60">+60 EXP</option>
+                <option value="100">+100 EXP</option>
+              </select>
+            </div>
+            <input type="text" id="edit-q-reward" placeholder="クリアご褒美（例：好きな動画20分、プロテイン）">
+            <input type="text" id="edit-q-penalty" placeholder="未達成ペナルティ（例：腕立て20回追加、夜更かし禁止）">
+            <button type="button" class="sys-btn" id="save-edit-btn">変更を保存</button>
+          </div>
+        </div>
 
-  const logBox = document.getElementById('log-box');
-  logBox.innerHTML = state.logs.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join('');
-}
+        <div class="quest-controls">
+          <button class="sys-btn outline" id="complete-all-check">全達成チェック</button>
+          <button class="sys-btn" id="next-day-btn">日付更新 (NEW DAY)</button>
+        </div>
 
-// タブ切り替え
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
-  });
-});
+        <!-- 新規クエスト追加 -->
+        <details class="add-details" open>
+          <summary>+ 新規クエストを登録（ご褒美・ペナルティ設定）</summary>
+          <div class="add-form">
+            <input type="text" id="new-q-title" placeholder="クエスト内容（例：英単語 50個）">
+            <div class="add-row">
+              <select id="new-q-stat">
+                <option value="str">STR (筋力)</option>
+                <option value="vit">VIT (体力)</option>
+                <option value="agi">AGI (敏捷)</option>
+                <option value="int">INT (知力)</option>
+              </select>
+              <select id="new-q-xp">
+                <option value="20">+20 EXP</option>
+                <option value="30">+30 EXP</option>
+                <option value="40">+40 EXP</option>
+                <option value="60">+60 EXP</option>
+                <option value="100">+100 EXP</option>
+              </select>
+              <button type="button" class="sys-btn" id="add-q-btn">登録</button>
+            </div>
+            <input type="text" id="new-q-reward" placeholder="ご褒美（任意・例：ゲーム30分 / おやつ）">
+            <input type="text" id="new-q-penalty" placeholder="ペナルティ（任意・例：腹筋30回 / 翌日スマホ30分減）">
+          </div>
+        </details>
+      </div>
 
-// ステータスポイント割り振り
-document.querySelectorAll('.plus-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (state.points <= 0) return;
-    const stat = btn.dataset.stat;
-    state.points -= 1;
-    state.stats[stat] += 1;
-    playBeep('ping');
-    notifyToast(`${stat.toUpperCase()} が ${state.stats[stat]} に上昇しました`);
-    save();
-    render();
-  });
-});
+      <!-- タブ2：ステータス＆ポイント割り振り -->
+      <div class="tab-panel" id="panel-status">
+        <div class="player-card">
+          <div class="pc-row">
+            <div>
+              <div class="pc-label">LEVEL</div>
+              <div class="pc-lv" id="lv-num">1</div>
+            </div>
+            <div class="pc-right">
+              <div class="pc-rank" id="rank-text">E-RANK HUNTER</div>
+              <div class="pc-title" id="title-text">称号：目覚めし者</div>
+            </div>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill" id="xp-fill"></div>
+          </div>
+          <div class="xp-nums">EXP: <span id="xp-cur">0</span> / <span id="xp-req">100</span></div>
+        </div>
 
-// 新規クエスト追加
-document.getElementById('add-q-btn').addEventListener('click', () => {
-  const input = document.getElementById('new-q-title');
-  const rewardInput = document.getElementById('new-q-reward');
-  const penaltyInput = document.getElementById('new-q-penalty');
-  const title = input.value.trim();
-  if (!title) return;
+        <div class="points-bar">
+          <span>AVAILABLE POINTS（未割り振りポイント）</span>
+          <strong class="pts-val" id="avail-pts">0</strong>
+        </div>
 
-  state.quests.push({
-    id: Date.now(),
-    title,
-    stat: document.getElementById('new-q-stat').value,
-    xp: Number(document.getElementById('new-q-xp').value),
-    done: false,
-    reward: rewardInput.value.trim(),
-    penalty: penaltyInput.value.trim()
-  });
+        <div class="stat-rows">
+          <div class="stat-row">
+            <span class="s-code">STR</span>
+            <span class="s-name">筋力</span>
+            <span class="s-val" id="val-str">10</span>
+            <button class="plus-btn" data-stat="str">+</button>
+          </div>
+          <div class="stat-row">
+            <span class="s-code">VIT</span>
+            <span class="s-name">体力</span>
+            <span class="s-val" id="val-vit">10</span>
+            <button class="plus-btn" data-stat="vit">+</button>
+          </div>
+          <div class="stat-row">
+            <span class="s-code">AGI</span>
+            <span class="s-name">敏捷</span>
+            <span class="s-val" id="val-agi">10</span>
+            <button class="plus-btn" data-stat="agi">+</button>
+          </div>
+          <div class="stat-row">
+            <span class="s-code">INT</span>
+            <span class="s-name">知力</span>
+            <span class="s-val" id="val-int">10</span>
+            <button class="plus-btn" data-stat="int">+</button>
+          </div>
+        </div>
+      </div>
 
-  input.value = '';
-  rewardInput.value = '';
-  penaltyInput.value = '';
-  playBeep('ping');
-  notifyToast(`新規クエスト「${title}」を登録しました`);
-  save();
-  render();
-});
+      <!-- タブ3：システムログ＆セーブデータ管理 -->
+      <div class="tab-panel" id="panel-log">
+        <div class="sub-label">SYSTEM LOG</div>
+        <div class="log-box" id="log-box"></div>
 
-// 既存クエストの編集保存・キャンセル
-document.getElementById('save-edit-btn').addEventListener('click', () => {
-  if (editingQuestId === null) return;
-  const target = state.quests.find(q => q.id === editingQuestId);
-  const newTitle = document.getElementById('edit-q-title').value.trim();
-  if (!target || !newTitle) return;
-
-  target.title = newTitle;
-  target.stat = document.getElementById('edit-q-stat').value;
-  target.xp = Number(document.getElementById('edit-q-xp').value);
-  target.reward = document.getElementById('edit-q-reward').value.trim();
-  target.penalty = document.getElementById('edit-q-penalty').value.trim();
-
-  addLog(`クエスト設定を更新: ${target.title}`);
-  notifyToast(`「${target.title}」の設定を保存しました`);
-  closeEditBox();
-  playBeep('ping');
-  save();
-  render();
-});
-
-document.getElementById('cancel-edit-btn').addEventListener('click', closeEditBox);
-
-// 全達成チェック
-document.getElementById('complete-all-check').addEventListener('click', () => {
-  const allDone = state.quests.length > 0 && state.quests.every(q => q.done);
-  if (allDone) {
-    const rewards = state.quests.map(q => q.reward).filter(Boolean);
-    const rewardNote = rewards.length > 0
-      ? `\n\n【本日の獲得ご褒美】\n${rewards.map(r => `・${r}`).join('\n')}`
-      : '';
-    playBeep('levelup');
-    openModal('QUEST CLEAR', 'DAILY COMPLETE', `本日のデイリークエストをすべて達成しました。${rewardNote}`);
-  } else {
-    playBeep('alert');
-    notifyToast('未達成のデイリークエストが残っています');
-  }
-});
-
-// 日付更新（未達成クエストのペナルティを収集して発動）
-document.getElementById('next-day-btn').addEventListener('click', () => {
-  const allDone = state.quests.length > 0 && state.quests.every(q => q.done);
-  if (allDone) {
-    state.streak += 1;
-    state.xp += 50;
-    state.activePenalties = [];
-    addLog(`デイリー完全達成！連続記録: ${state.streak}日 (ボーナス +50 EXP)`);
-    notifyToast(`完全達成ボーナス +50 EXP（${state.streak}日連続）`);
-    checkLevelUp();
-  } else {
-    const unfinished = state.quests.filter(q => !q.done);
-    state.activePenalties = unfinished.map(q =>
-      q.penalty ? `${q.title} → ${q.penalty}` : `${q.title} 未達成ペナルティ`
-    );
-    state.streak = 0;
-    state.penalty = true;
-    playBeep('alert');
-
-    const penaltyText = state.activePenalties.map(p => `・${p}`).join('\n');
-    addLog(`警告：未達成クエストあり。ペナルティ発動 (${unfinished.length}件)`);
-    openModal(
-      'WARNING',
-      'PENALTY QUEST',
-      `デイリークエスト未達成を検知。\n\n【発動ペナルティ】\n${penaltyText}`
-    );
-  }
-  state.quests.forEach(q => (q.done = false));
-  save();
-  render();
-});
-
-// ペナルティ解除
-document.getElementById('clear-penalty-btn').addEventListener('click', () => {
-  state.penalty = false;
-  state.activePenalties = [];
-  playBeep('ping');
-  addLog('ペナルティを完了しました。通常状態に復帰します。');
-  notifyToast('ペナルティ解除：通常システムに復帰');
-  save();
-  render();
-});
-
-// 効果音オンオフ
-document.getElementById('sound-toggle').addEventListener('click', () => {
-  state.sound = !state.sound;
-  save();
-  render();
-});
-
-// モーダル閉じる
-document.getElementById('modal-close').addEventListener('click', () => {
-  document.getElementById('sys-modal').classList.remove('active');
-});
-
-// セーブデータ書き出し・復元
-document.getElementById('export-btn').addEventListener('click', () => {
-  document.getElementById('backup-text').value = btoa(encodeURIComponent(JSON.stringify(state)));
-  notifyToast('セーブコードを書き出しました');
-});
-
-document.getElementById('import-btn').addEventListener('click', () => {
-  try {
-    const raw = document.getElementById('backup-text').value.trim();
-    if (!raw) return;
-    const decoded = JSON.parse(decodeURIComponent(atob(raw)));
-    state = {
-      ...defaultState,
-      ...decoded,
-      stats: { ...defaultState.stats, ...(decoded.stats || {}) },
-      quests: Array.isArray(decoded.quests)
-        ? decoded.quests.map(normalizeQuest)
-        : defaultState.quests.map(normalizeQuest),
-      activePenalties: Array.isArray(decoded.activePenalties) ? decoded.activePenalties : []
-    };
-    save();
-    render();
-    playBeep('levelup');
-    notifyToast('セーブデータを復元しました');
-  } catch (e) {
-    playBeep('alert');
-    notifyToast('エラー：セーブコードが正しくありません');
-  }
-});
-
-render();
+        <div class="sub-label" style="margin-top:14px;">SAVE DATA BACKUP（引き継ぎコード）</div>
+        <div class="backup-area">
+          <textarea id="backup-text" rows="3" placeholder="「書き出し」を押すとセーブコードが表示されます"></textarea>
+          <div class="backup-btns">
+            <button class="sys-btn outline" id="export-btn">書き出し</button>
+            <button class="sys-btn" id="import-btn">読み込み
